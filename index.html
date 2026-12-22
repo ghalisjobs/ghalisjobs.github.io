@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghali's Jobs</title>
+<meta name="description" content="Book Ghali for lawn mowing, car washing, babysitting or English homework help.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23235c3a'/><text x='16' y='24' font-size='23' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>G</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--grass:#235c3a;--grass-dark:#194529;--paper:#fff;--ink:#17251d;--soft:#53635a;--line:#c5d0c8;--tint:#e7f1e9;--pop:#ffd43b;--bad:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grass);color:var(--ink);font:400 1.0625rem/1.5 Gabarito,"Trebuchet MS",sans-serif;padding:clamp(1rem,4vw,3.5rem) 1rem 3rem}
+main{max-width:46rem;margin:auto}
+.sheet{background:var(--paper);padding:clamp(1.4rem,5vw,3.25rem)}
+.flyer{padding-bottom:0}
+h1{font-size:clamp(3.2rem,14vw,7rem);line-height:.88;letter-spacing:-.035em;font-weight:900;margin:0 0 1.1rem;color:var(--grass)}
+.lead{font-size:1.25rem;line-height:1.4;max-width:32rem;margin:0 0 2.5rem;text-wrap:pretty}
+h2,legend{font-size:1.4rem;font-weight:700;line-height:1.2;margin:0;padding:0}
+fieldset{border:0;margin:0 0 2.25rem;padding:0;min-width:0}
+legend{margin-bottom:.8rem}
+.hint{color:var(--soft);margin:0 0 .8rem}
+.pick{position:absolute;opacity:0;width:1px;height:1px}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.option{display:block;height:100%;border:2px solid var(--line);border-radius:8px;padding:.8rem 1rem;cursor:pointer}
+.option b{display:block;font-weight:700;font-size:1.13rem;line-height:1.25}
+.option span{color:var(--soft);font-size:1rem}
+.option:hover{border-color:var(--grass)}
+.pick:checked+.option{background:var(--grass);border-color:var(--grass);color:#fff}
+.pick:checked+.option span{color:#dcebdf}
+.pick:focus-visible+label{outline:3px solid var(--pop);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem}
+.row .option{padding:.55rem 1rem;height:auto}
+.pick:disabled+.option{opacity:.55;cursor:not-allowed;border-style:dashed}
+.tear{margin:0 calc(-1*clamp(1.4rem,5vw,3.25rem))}
+.tear legend,.tear .hint{margin-left:clamp(1.4rem,5vw,3.25rem);margin-right:clamp(1.4rem,5vw,3.25rem)}
+.tabs{display:flex;border-top:2px dashed var(--line)}
+.tabs>div{flex:1;min-width:0;background:var(--grass);position:relative}
+.tab{display:flex;align-items:center;justify-content:center;height:9.5rem;background:var(--paper);cursor:pointer;font-weight:700;font-size:1.2rem;border-left:2px dashed var(--line);transform-origin:50% 0;transition:transform .2s,background .2s;font-variant-numeric:tabular-nums}
+.tabs>div:first-child .tab{border-left:0}
+.tab span{writing-mode:vertical-rl;white-space:nowrap}
+.tab:hover{background:var(--tint)}
+.pick:checked+.tab{background:var(--pop);transform:translateY(.8rem) rotate(-3deg);border-color:transparent;position:relative;z-index:1}
+.pick:disabled+.tab{height:3.2rem;background:var(--paper);color:var(--soft);cursor:not-allowed;font-weight:500;font-size:.95rem;clip-path:polygon(0 0,100% 0,100% 82%,86% 100%,70% 80%,52% 97%,34% 78%,16% 96%,0 80%)}
+.pick:disabled+.tab span{writing-mode:horizontal-tb}
+.slip{margin-top:2.5rem}
+.chosen{background:var(--tint);border-radius:8px;padding:.8rem 1rem;margin:1rem 0 1.5rem;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.wide{grid-column:1/-1}
+.field label{display:block;font-weight:700;margin-bottom:.3rem}
+.field small{display:block;color:var(--soft);font-size:1rem;margin-bottom:.4rem}
+input:not(.pick),select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:2px solid #7d8d83;border-radius:8px;padding:.65rem .8rem}
+textarea{min-height:7rem;resize:vertical}
+input:not(.pick):focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pop);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+button{font:inherit;font-weight:700;font-size:1.15rem;background:var(--grass);color:#fff;border:0;border-radius:8px;padding:.85rem 1.5rem;margin-top:1.5rem;cursor:pointer}
+button:hover{background:var(--grass-dark)}
+button:disabled{opacity:.6;cursor:wait}
+.error{color:var(--bad);font-weight:500;margin:1rem 0 0}
+.error:empty{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--tint);border-radius:8px;padding:1rem}
+a{color:var(--grass);overflow-wrap:anywhere}
+footer{color:#fff;max-width:46rem;margin:2rem auto 0}
+footer a{color:#fff}
+.trap{position:absolute;left:-999rem}
+[hidden]{display:none!important}
+@media(max-width:34rem){.jobs,.grid{grid-template-columns:1fr}.tab{font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){.tab{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<form id="form">
+  <section class="sheet flyer">
+    <h1>Ghali's Jobs</h1>
+    <p class="lead">Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.</p>
+
+    <fieldset><legend>What do you need?</legend><div class="jobs" id="jobs"></div></fieldset>
+    <fieldset id="lengthBox" hidden><legend>For how long?</legend><div class="row" id="lengths"></div></fieldset>
+    <fieldset><legend>Which day?</legend><div class="row" id="days"></div></fieldset>
+    <fieldset class="tear"><legend>Available times</legend><p class="hint" id="timeHint" role="status"></p><div class="tabs" id="times"></div></fieldset>
+  </section>
+
+  <section class="sheet slip" id="slip">
+    <h2>Your booking</h2>
+    <p class="chosen" id="chosen" aria-live="polite"></p>
+    <div class="grid">
+      <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name" maxlength="80" required></div>
+      <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="120" required></div>
+      <div class="field wide"><label for="address">Address for the job</label><input id="address" autocomplete="street-address" maxlength="160" required></div>
+      <div class="field wide" id="gradeBox" hidden><label for="grade">School year</label><select id="grade"></select></div>
+      <div class="field wide" id="rulesBox" hidden><label for="rules">Your babysitting rules</label><small>These are emailed to Ghali with the booking: children's ages, allergies, snacks, screen time, bedtime, and a number to call.</small><textarea id="rules" maxlength="700"></textarea></div>
+      <div class="field wide"><label for="notes">Anything else? (optional)</label><textarea id="notes" maxlength="400"></textarea></div>
+    </div>
+    <div class="trap" aria-hidden="true"><label>Leave empty <input id="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="error" id="error" role="alert"></p>
+    <button id="send">Book this time</button>
+  </section>
+</form>
+
+<section class="sheet" id="done" tabindex="-1" hidden>
+  <h2 id="doneTitle"></h2>
+  <p id="doneText"></p>
+  <pre id="doneCopy"></pre>
+  <button type="button" id="again">Make another booking</button>
+</section>
+</main>
+<footer>Questions? Email <a id="mail"></a></footer>
+
+<script>
+/* ===== SETTINGS: change things here ===== */
+const SETTINGS = {
+  email: "yudeedd14@gmail.com",
+  firstDay: "2026-12-24",   // first day you work
+  weekdays: [4],            // 0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday
+  opens: 12, closes: 17,    // 12:00 to 17:00
+  daysShown: 6,
+  // Times already booked, for example: "2026-12-24": [12, 13]
+  taken: {},
+  // Paste your Google Apps Script web app link here to make booked times disappear by themselves
+  backend: ""
+};
+const JOBS = [
+  {id:"lawn",  name:"Lawn mowing",      info:"1 hour",      hours:[1]},
+  {id:"car",   name:"Car washing",      info:"1 hour",      hours:[1]},
+  {id:"baby",  name:"Babysitting",      info:"1 or 2 hours",hours:[1,2]},
+  {id:"english",name:"English homework",info:"3P to 6P, 1 hour",hours:[1]}
+];
+// Swiss school years: grade 1 = 3P, grade 4 = 6P
+const GRADES = ["Troisième (3P)","Quatrième (4P)","Cinquième (5P)","Sixième (6P)"];
+/* ======================================== */
+
+const $ = id => document.getElementById(id);
+const state = {job:"lawn", hours:1, day:null, time:null};
+let taken = structuredClone(SETTINGS.taken);
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dateOf = s => new Date(s+"T12:00:00");
+const dayName = (s,long) => dateOf(s).toLocaleDateString("en-GB",{weekday:long?"long":"short",day:"numeric",month:long?"long":"short"});
+const job = () => JOBS.find(j=>j.id===state.job);
+const range = h => `${h}:00–${h+state.hours}:00`;
+
+function isFree(day,h){
+  if(h+state.hours>SETTINGS.closes) return false;
+  const start=dateOf(day); start.setHours(h,0,0,0);
+  if(start<=new Date()) return false;
+  for(let i=0;i<state.hours;i++) if((taken[day]||[]).includes(h+i)) return false;
+  return true;
+}
+function starts(){
+  const a=[]; for(let h=SETTINGS.opens;h+state.hours<=SETTINGS.closes;h++) a.push(h); return a;
+}
+function days(){
+  const out=[], now=new Date(), d=dateOf(SETTINGS.firstDay>iso(now)?SETTINGS.firstDay:iso(now));
+  for(let i=0;i<400&&out.length<SETTINGS.daysShown;i++,d.setDate(d.getDate()+1)){
+    if(!SETTINGS.weekdays.includes(d.getDay())) continue;
+    if(iso(d)===iso(now)&&now.getHours()>=SETTINGS.closes-1) continue;
+    out.push(iso(d));
+  }
+  return out;
+}
+function choice(box,group,value,html,checked,disabled,cls,onPick){
+  const w=document.createElement("div"), i=document.createElement("input"), l=document.createElement("label");
+  i.type="radio"; i.name=group; i.className="pick"; i.id=group+"-"+value; i.checked=checked; i.disabled=disabled;
+  l.htmlFor=i.id; l.className=cls; l.innerHTML=html;
+  i.onchange=()=>{onPick(); render(); const f=$(i.id); if(f) f.focus({preventScroll:true});};
+  w.append(i,l); box.append(w);
+}
+function render(){
+  const list=days();
+  if(!list.includes(state.day)||!starts().some(h=>isFree(state.day,h))) state.day=list.find(d=>starts().some(h=>isFree(d,h)))||list[0];
+  if(state.time!==null&&!isFree(state.day,state.time)) state.time=null;
+
+  $("jobs").replaceChildren(); $("lengths").replaceChildren(); $("days").replaceChildren(); $("times").replaceChildren();
+  JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${j.name}</b><span>${j.info}</span>`,j.id===state.job,false,"option",()=>{state.job=j.id;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
+  $("lengthBox").hidden=job().hours.length<2;
+  job().hours.forEach(h=>choice($("lengths"),"length",h,`<b>${h} hour${h>1?"s":""}</b>`,h===state.hours,false,"option",()=>{state.hours=h;}));
+  list.forEach(d=>{const full=!starts().some(h=>isFree(d,h));
+    choice($("days"),"day",d,`<b>${dayName(d)}</b>${full?"<span>Full</span>":""}`,d===state.day,full,"option",()=>{state.day=d;state.time=null;});});
+  let free=0;
+  starts().forEach(h=>{const ok=isFree(state.day,h); free+=ok;
+    choice($("times"),"time",h,`<span>${ok?range(h):"Gone"}</span>`,h===state.time,!ok,"tab",()=>{state.time=h;});
+    if(!ok) $("time-"+h).setAttribute("aria-label",range(h)+", gone");});
+  $("timeHint").textContent=free?`${dayName(state.day,true)}: ${free} ${free>1?"times":"time"} left`:"No times left on this day.";
+  $("gradeBox").hidden=state.job!=="english";
+  $("rulesBox").hidden=state.job!=="baby"; $("rules").required=state.job==="baby";
+  $("chosen").textContent=state.time===null?`${job().name}. Pick a time above to continue.`:`${job().name}, ${dayName(state.day,true)}, ${range(state.time)}`;
+}
+function booking(){
+  return {job:state.job,day:state.day,time:state.time,hours:state.hours,name:$("name").value.trim(),email:$("email").value.trim(),address:$("address").value.trim(),
+    grade:state.job==="english"?$("grade").value:"",rules:state.job==="baby"?$("rules").value.trim():"",notes:$("notes").value.trim(),website:$("website").value};
+}
+function asText(b){
+  return [`Job: ${job().name}`,`When: ${dayName(b.day,true)}, ${range(b.time)}`,`Name: ${b.name}`,`Email: ${b.email}`,`Address: ${b.address}`,
+    b.grade&&`School year: ${b.grade}`,b.rules&&`Babysitting rules:\n${b.rules}`,b.notes&&`Notes: ${b.notes}`].filter(Boolean).join("\n");
+}
+function finish(title,text,copy){
+  $("form").hidden=true; $("done").hidden=false; $("doneTitle").textContent=title; $("doneText").textContent=text; $("doneCopy").textContent=copy; $("done").focus();
+}
+async function loadTaken(){
+  if(!SETTINGS.backend) return;
+  const r=await fetch(SETTINGS.backend), data=await r.json();
+  if(!data.taken) throw new Error("bad reply");
+  taken=structuredClone(SETTINGS.taken);
+  for(const d in data.taken) taken[d]=[...(taken[d]||[]),...data.taken[d]];
+  render();
+}
+$("form").onsubmit=async e=>{
+  e.preventDefault(); $("error").textContent="";
+  if(state.time===null){$("error").textContent="Pick a time first."; $("times").scrollIntoView({block:"center"}); return;}
+  const b=booking(), text=asText(b);
+  if(!SETTINGS.backend){
+    location.href=`mailto:${SETTINGS.email}?subject=${encodeURIComponent(`Booking: ${job().name}, ${dayName(b.day)}, ${range(b.time)}`)}&body=${encodeURIComponent(text)}`;
+    finish("One step left: press send",`Your email app should open with this booking filled in. Send it and Ghali will reply. If nothing opened, copy the text below and email it to ${SETTINGS.email}.`,text);
+    return;
+  }
+  $("send").disabled=true; $("send").textContent="Booking…";
+  try{
+    const r=await fetch(SETTINGS.backend,{method:"POST",body:JSON.stringify(b)}), data=await r.json();
+    if(data.ok) finish("You're booked","Ghali has your booking, and a confirmation is on its way to your email.",text);
+    else if(data.error==="taken"){await loadTaken(); state.time=null; render(); $("error").textContent="Someone just took that time. Pick another one above.";}
+    else $("error").textContent=`That booking was not accepted. Check the details, or email ${SETTINGS.email}.`;
+  }catch(err){$("error").textContent=`The booking may not have gone through. Email ${SETTINGS.email} to check.`;}
+  $("send").disabled=false; $("send").textContent="Book this time";
+};
+$("again").onclick=()=>{state.time=null; $("notes").value=""; $("done").hidden=true; $("form").hidden=false; render(); loadTaken().catch(()=>{}); scrollTo(0,0);};
+$("mail").textContent=SETTINGS.email; $("mail").href="mailto:"+SETTINGS.email;
+GRADES.forEach(g=>$("grade").add(new Option(g)));
+render();
+loadTaken().catch(()=>{$("timeHint").textContent="Could not check the latest bookings. Ghali will confirm your time by email.";});
+</script>
+</body>
+</html>
