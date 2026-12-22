@@ -47,6 +47,10 @@ legend{margin-bottom:.8rem}
 .pick:disabled+.tab span{writing-mode:horizontal-tb}
 .slip{margin-top:2.5rem}
 .chosen{background:var(--tint);border-radius:8px;padding:.8rem 1rem;margin:1rem 0 1.5rem;font-weight:500}
+.extra{display:flex;gap:.9rem;align-items:flex-start;border:2px solid var(--grass);border-radius:8px;padding:.9rem 1rem;margin:0 0 1.5rem;cursor:pointer}
+.extra:has(:checked){background:var(--pop)}
+.extra b{display:block;line-height:1.3}
+input#extra{width:1.5rem;height:1.5rem;flex:none;margin:.05rem 0 0;padding:0;accent-color:var(--grass)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
 .wide{grid-column:1/-1}
 .field label{display:block;font-weight:700;margin-bottom:.3rem}
@@ -92,6 +96,7 @@ dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;lett
   <section class="sheet slip" id="slip">
     <h2 data-t="yours">Your booking</h2>
     <p class="chosen" id="chosen" aria-live="polite"></p>
+    <label class="extra" id="extraBox" hidden><input type="checkbox" id="extra"><span><b id="extraText"></b><span data-t="bothPrices"></span></span></label>
     <div class="grid">
       <div class="field"><label for="name" data-t="name">Your name</label><input id="name" autocomplete="name" maxlength="80" required></div>
       <div class="field"><label for="email" data-t="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="120" required></div>
@@ -126,6 +131,7 @@ const SETTINGS = {
   firstDay: "2026-12-24",   // first day you work
   weekdays: [0,2,3,4,5,6],  // every day except Monday (0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday)
   opens: 12, closes: 17,    // 12:00 to 17:00
+  closed: ["12-25","01-01"], // days off every year, month-day: Christmas Day, New Year's Day
   daysShown: 12,
   // Times already booked, for example: "2026-12-24": [12, 13]
   taken: {},
@@ -149,6 +155,7 @@ const TEXT = {
     notes:"Anything else? (optional)", send:"Book this time", sending:"Booking…", again:"Make another booking", questions:"Questions? Email", other:"Français",
     lawn:"Lawn mowing", car:"Car washing", baby:"Babysitting", english:"English homework",
     info1:"1 hour", info2:"1 or 2 hours", infoSchool:"3P to 6P, 1 hour", hour:"hour", hours:"hours",
+    add_english:"Do you also want English homework help at the same time?", add_baby:"Do you also want babysitting at the same time?", bothPrices:"Tick to add it. You pay the price of both.", tBoth:"Price: to pay for both jobs",
     full:"Full", gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left on this day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
     tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
     mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
@@ -164,6 +171,7 @@ const TEXT = {
     notes:"Autre chose ? (facultatif)", send:"Réserver cette heure", sending:"Réservation…", again:"Faire une autre réservation", questions:"Des questions ? Écrivez à", other:"English",
     lawn:"Tonte de pelouse", car:"Lavage de voiture", baby:"Garde d'enfants", english:"Devoirs d'anglais",
     info1:"1 heure", info2:"1 ou 2 heures", infoSchool:"3P à 6P, 1 heure", hour:"heure", hours:"heures",
+    add_english:"Voulez-vous aussi l'aide aux devoirs d'anglais en même temps ?", add_baby:"Voulez-vous aussi la garde d'enfants en même temps ?", bothPrices:"Cochez pour l'ajouter. Vous payez le prix des deux.", tBoth:"Prix : les deux services sont à payer",
     full:"Complet", gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre ce jour-là.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
     tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
     mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
@@ -177,14 +185,17 @@ const TEXT = {
 let lang="en";
 const t = k => TEXT[lang][k];
 const $ = id => document.getElementById(id);
-const state = {job:"lawn", hours:1, day:null, time:null};
+const state = {job:"lawn", hours:1, day:null, time:null, extra:false};
 let taken = structuredClone(SETTINGS.taken);
 const pad = n => String(n).padStart(2,"0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const dateOf = s => new Date(s+"T12:00:00");
 const dayName = (s,long) => dateOf(s).toLocaleDateString(t("locale"),{weekday:long?"long":"short",day:"numeric",month:long?"long":"short"});
 const job = () => JOBS.find(j=>j.id===state.job);
-const jobName = () => t(state.job);
+// Babysitting and English homework can be booked together
+const PAIR = {baby:"english", english:"baby"};
+const has = id => state.job===id||(state.extra&&PAIR[state.job]===id);
+const jobName = () => t(state.job)+(state.extra?" + "+t(PAIR[state.job]):"");
 const range = h => `${h}:00–${h+state.hours}:00`;
 
 function isFree(day,h){
@@ -200,7 +211,7 @@ function starts(){
 function days(){
   const out=[], now=new Date(), d=dateOf(SETTINGS.firstDay>iso(now)?SETTINGS.firstDay:iso(now));
   for(let i=0;i<400&&out.length<SETTINGS.daysShown;i++,d.setDate(d.getDate()+1)){
-    if(!SETTINGS.weekdays.includes(d.getDay())) continue;
+    if(!SETTINGS.weekdays.includes(d.getDay())||SETTINGS.closed.includes(iso(d).slice(5))) continue;
     if(iso(d)===iso(now)&&now.getHours()>=SETTINGS.closes-1) continue;
     out.push(iso(d));
   }
@@ -219,7 +230,7 @@ function render(){
   if(state.time!==null&&!isFree(state.day,state.time)) state.time=null;
 
   $("jobs").replaceChildren(); $("lengths").replaceChildren(); $("days").replaceChildren(); $("times").replaceChildren();
-  JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${t(j.id)}</b><span>${t(j.info)}</span>`,j.id===state.job,false,"option",()=>{state.job=j.id;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
+  JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${t(j.id)}</b><span>${t(j.info)}</span>`,j.id===state.job,false,"option",()=>{state.job=j.id;state.extra=false;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
   $("lengthBox").hidden=job().hours.length<2;
   job().hours.forEach(h=>choice($("lengths"),"length",h,`<b>${h} ${t(h>1?"hours":"hour")}</b>`,h===state.hours,false,"option",()=>{state.hours=h;}));
   list.forEach(d=>{const full=!starts().some(h=>isFree(d,h));
@@ -229,16 +240,18 @@ function render(){
     choice($("times"),"time",h,`<span>${ok?range(h):t("gone")}</span>`,h===state.time,!ok,"tab",()=>{state.time=h;});
     if(!ok) $("time-"+h).setAttribute("aria-label",range(h)+", "+t("gone"));});
   $("timeHint").textContent=free?`${dayName(state.day,true)}: ${t("left")(free)}`:t("none");
-  $("gradeBox").hidden=state.job!=="english";
-  $("rulesBox").hidden=state.job!=="baby"; $("rules").required=state.job==="baby";
+  $("extraBox").hidden=!PAIR[state.job]||state.time===null; $("extra").checked=state.extra;
+  $("extraText").textContent=PAIR[state.job]?t("add_"+PAIR[state.job]):"";
+  $("gradeBox").hidden=!has("english");
+  $("rulesBox").hidden=!has("baby"); $("rules").required=has("baby");
   $("chosen").textContent=state.time===null?`${jobName()}. ${t("pick")}`:`${jobName()}, ${dayName(state.day,true)}, ${range(state.time)}`;
 }
 function booking(){
-  return {job:state.job,day:state.day,time:state.time,hours:state.hours,name:$("name").value.trim(),email:$("email").value.trim(),address:$("address").value.trim(),
-    grade:state.job==="english"?$("grade").value:"",rules:state.job==="baby"?$("rules").value.trim():"",notes:$("notes").value.trim(),website:$("website").value};
+  return {job:state.job,extra:state.extra,day:state.day,time:state.time,hours:state.hours,name:$("name").value.trim(),email:$("email").value.trim(),address:$("address").value.trim(),
+    grade:has("english")?$("grade").value:"",rules:has("baby")?$("rules").value.trim():"",notes:$("notes").value.trim(),website:$("website").value};
 }
 function asText(b){
-  return [`${t("tJob")}: ${jobName()}`,`${t("tWhen")}: ${dayName(b.day,true)}, ${range(b.time)}`,`${t("tName")}: ${b.name}`,`${t("tEmail")}: ${b.email}`,`${t("tAddress")}: ${b.address}`,
+  return [`${t("tJob")}: ${jobName()}`,state.extra&&t("tBoth"),`${t("tWhen")}: ${dayName(b.day,true)}, ${range(b.time)}`,`${t("tName")}: ${b.name}`,`${t("tEmail")}: ${b.email}`,`${t("tAddress")}: ${b.address}`,
     b.grade&&`${t("grade")}: ${b.grade}`,b.rules&&`${t("tRules")}:\n${b.rules}`,b.notes&&`${t("tNotes")}: ${b.notes}`].filter(Boolean).join("\n");
 }
 function finish(title,text,copy){
@@ -270,7 +283,8 @@ $("form").onsubmit=async e=>{
   }catch(err){$("error").textContent=t("failed")+SETTINGS.email+".";}
   $("send").disabled=false; $("send").textContent=t("send");
 };
-$("again").onclick=()=>{state.time=null; $("notes").value=""; $("done").hidden=true; $("form").hidden=false; render(); loadTaken().catch(()=>{}); scrollTo(0,0);};
+$("extra").onchange=()=>{state.extra=$("extra").checked; render();};
+$("again").onclick=()=>{state.time=null; state.extra=false; $("notes").value=""; $("done").hidden=true; $("form").hidden=false; render(); loadTaken().catch(()=>{}); scrollTo(0,0);};
 $("mail").textContent=SETTINGS.email; $("mail").href="mailto:"+SETTINGS.email;
 GRADES.forEach(g=>$("grade").add(new Option(g)));
 function setLang(l){
