@@ -68,7 +68,23 @@ a{color:var(--grass);overflow-wrap:anywhere}
 footer{color:#fff;max-width:46rem;margin:2rem auto 0}
 footer a{color:#fff}
 .trap{position:absolute;left:-999rem}
-#switch{display:block;margin:0 0 1rem auto;padding:.35rem .8rem;font-size:1rem;background:none;color:var(--grass);border:2px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.6rem}
+#jar{display:flex;align-items:center;gap:.7rem;margin:0;padding:.3rem .5rem .3rem 0;background:none;color:var(--ink);text-align:left;font-size:1.05rem;line-height:1.25}
+#jar:hover b{text-decoration:underline}
+#jar b{display:block}
+#jar svg{flex:none}
+#jarTotal{font-weight:900;font-size:1.3rem;color:var(--grass)}
+.option em{display:block;font-style:normal;font-weight:700}
+.note{margin:.8rem 0 0}
+.sum{font-size:2.6rem;font-weight:900;line-height:1;margin:1rem 0 .4rem}
+.sum:empty{display:none}
+#tips h2{font-size:1.7rem}
+summary{cursor:pointer;font-weight:700;padding:.4rem 0}
+summary:focus-visible{outline:3px solid var(--pop);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+#tipForm button{margin-top:.8rem}
+.quiet{background:none;color:var(--grass);border:2px solid var(--line)}
+.quiet:hover{background:var(--tint)}
+#switch{flex:none;margin:0;padding:.35rem .8rem;font-size:1rem;background:none;color:var(--grass);border:2px solid var(--line)}
 #switch:hover{background:var(--tint)}
 dialog{border:0;background:var(--paper);padding:clamp(1.6rem,6vw,3rem);width:min(30rem,calc(100% - 2rem));color:var(--ink)}
 dialog::backdrop{background:var(--grass)}
@@ -83,11 +99,17 @@ dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;lett
 <main>
 <form id="form">
   <section class="sheet flyer">
-    <button type="button" id="switch" data-t="other">Français</button>
+    <div class="top">
+      <button type="button" id="jar" aria-haspopup="dialog">
+        <svg viewBox="0 0 48 56" width="48" height="56" aria-hidden="true"><path d="M12 10v5c-5 2-8 6-8 11v20c0 4 3 7 7 7h26c4 0 7-3 7-7V26c0-5-3-9-8-11v-5z" fill="#e7f1e9" stroke="#235c3a" stroke-width="3" stroke-linejoin="round"/><g id="coins" fill="#ffd43b" stroke="#17251d" stroke-width="1.5"></g><rect x="9" y="3" width="30" height="8" rx="2.5" fill="#235c3a"/></svg>
+        <span><b data-t="jar">Community tip jar</b><span id="jarTotal"></span></span>
+      </button>
+      <button type="button" id="switch" data-t="other">Français</button>
+    </div>
     <h1>Ghali's Jobs</h1>
     <p class="lead" data-t="lead">Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.</p>
 
-    <fieldset><legend data-t="what">What do you need?</legend><div class="jobs" id="jobs"></div></fieldset>
+    <fieldset><legend data-t="what">What do you need?</legend><div class="jobs" id="jobs"></div><p class="hint note" data-t="priceNote"></p></fieldset>
     <fieldset id="lengthBox" hidden><legend data-t="long">For how long?</legend><div class="row" id="lengths"></div></fieldset>
     <fieldset><legend data-t="which">Which day?</legend><div class="row" id="days"></div></fieldset>
     <fieldset class="tear"><legend data-t="avail">Available times</legend><p class="hint" id="timeHint" role="status"></p><div class="tabs" id="times"></div></fieldset>
@@ -123,6 +145,19 @@ dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;lett
   <h2 id="askTitle"><span lang="fr">Français ?</span><br>Ou / Or English?</h2>
   <div class="langs"><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="en">English</button></div>
 </dialog>
+<dialog id="tips" aria-labelledby="tipsTitle">
+  <h2 id="tipsTitle" data-t="jar">Community tip jar</h2>
+  <p class="sum" id="tipsTotal"></p>
+  <p id="tipsCount"></p>
+  <p data-t="tipsHow"></p>
+  <details id="owner"><summary data-t="owner"></summary>
+    <form id="tipForm">
+      <div class="field"><label for="tipAmount" data-t="tipAmount"></label><small data-t="tipHelp"></small><input id="tipAmount" type="number" inputmode="decimal" min="0.05" max="1000" step="0.05" required></div>
+      <button data-t="tipAdd"></button>
+    </form>
+  </details>
+  <button type="button" id="tipsClose" class="quiet" data-t="close"></button>
+</dialog>
 
 <script>
 /* ===== SETTINGS: change things here ===== */
@@ -136,13 +171,16 @@ const SETTINGS = {
   // Times already booked, for example: "2026-12-24": [12, 13]
   taken: {},
   // Paste your Google Apps Script web app link here to make booked times disappear by themselves
-  backend: ""
+  backend: "",
+  // Tips are small files in the "tips" folder of this GitHub repository. Delete a file there to remove a tip.
+  repo: "ghalisjobs/ghalisjobs.github.io"
 };
+// price: CHF from-to for each number of hours
 const JOBS = [
-  {id:"lawn",    info:"info1",      hours:[1]},
-  {id:"car",     info:"info1",      hours:[1]},
-  {id:"baby",    info:"info2",      hours:[1,2]},
-  {id:"english", info:"infoSchool", hours:[1]}
+  {id:"lawn",    info:"info1",      hours:[1],   price:{1:[12,15]}},
+  {id:"car",     info:"info1",      hours:[1],   price:{1:[12,15]}},
+  {id:"baby",    info:"info2",      hours:[1,2], price:{1:[10,12], 2:[20,24]}},
+  {id:"english", info:"infoSchool", hours:[1],   price:{1:[12,15]}}
 ];
 // Swiss school years: grade 1 = 3P, grade 4 = 6P
 const GRADES = ["Troisième (3P)","Quatrième (4P)","Cinquième (5P)","Sixième (6P)"];
@@ -155,7 +193,9 @@ const TEXT = {
     notes:"Anything else? (optional)", send:"Book this time", sending:"Booking…", again:"Make another booking", questions:"Questions? Email", other:"Français",
     lawn:"Lawn mowing", car:"Car washing", baby:"Babysitting", english:"English homework",
     info1:"1 hour", info2:"1 or 2 hours", infoSchool:"3P to 6P, 1 hour", hour:"hour", hours:"hours",
-    add_english:"Do you also want English homework help at the same time?", add_baby:"Do you also want babysitting at the same time?", bothPrices:"Tick to add it. You pay the price of both.", tBoth:"Price: to pay for both jobs",
+    add_english:"Do you also want English homework help at the same time?", add_baby:"Do you also want babysitting at the same time?", bothPrices:"Tick to add it. You pay the price of both.", tPrice:"Price", perHour:"per hour", priceNote:"Prices are in Swiss francs. You agree the exact price with Ghali before the job starts.",
+    jar:"Community tip jar", tipsNone:"No tips yet", tipsCount:n=>n>1?n+" tips so far. Thank you!":"1 tip so far. Thank you!", tipsUnknown:"The total can't be loaded right now.", tipsHow:"Happy with the job? You can give Ghali a tip in person. It is never required.",
+    owner:"I'm Ghali: add a tip", tipAmount:"Tip in CHF", tipAdd:"Add to the jar", tipHelp:"GitHub opens with the tip filled in. Press the green Commit changes button to save it. Only Ghali's account can do this.", close:"Close",
     full:"Full", gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left on this day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
     tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
     mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
@@ -171,7 +211,9 @@ const TEXT = {
     notes:"Autre chose ? (facultatif)", send:"Réserver cette heure", sending:"Réservation…", again:"Faire une autre réservation", questions:"Des questions ? Écrivez à", other:"English",
     lawn:"Tonte de pelouse", car:"Lavage de voiture", baby:"Garde d'enfants", english:"Devoirs d'anglais",
     info1:"1 heure", info2:"1 ou 2 heures", infoSchool:"3P à 6P, 1 heure", hour:"heure", hours:"heures",
-    add_english:"Voulez-vous aussi l'aide aux devoirs d'anglais en même temps ?", add_baby:"Voulez-vous aussi la garde d'enfants en même temps ?", bothPrices:"Cochez pour l'ajouter. Vous payez le prix des deux.", tBoth:"Prix : les deux services sont à payer",
+    add_english:"Voulez-vous aussi l'aide aux devoirs d'anglais en même temps ?", add_baby:"Voulez-vous aussi la garde d'enfants en même temps ?", bothPrices:"Cochez pour l'ajouter. Vous payez le prix des deux.", tPrice:"Prix", perHour:"par heure", priceNote:"Les prix sont en francs suisses. Vous fixez le prix exact avec Ghali avant le début du travail.",
+    jar:"Cagnotte de la communauté", tipsNone:"Pas encore de pourboire", tipsCount:n=>n>1?n+" pourboires jusqu'ici. Merci !":"1 pourboire jusqu'ici. Merci !", tipsUnknown:"Impossible de charger le total pour le moment.", tipsHow:"Content du travail ? Vous pouvez donner un pourboire à Ghali en personne. Ce n'est jamais obligatoire.",
+    owner:"Je suis Ghali : ajouter un pourboire", tipAmount:"Pourboire en CHF", tipAdd:"Ajouter à la cagnotte", tipHelp:"GitHub s'ouvre avec le pourboire déjà rempli. Appuyez sur le bouton vert Commit changes pour l'enregistrer. Seul le compte de Ghali peut le faire.", close:"Fermer",
     full:"Complet", gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre ce jour-là.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
     tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
     mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
@@ -196,6 +238,10 @@ const job = () => JOBS.find(j=>j.id===state.job);
 const PAIR = {baby:"english", english:"baby"};
 const has = id => state.job===id||(state.extra&&PAIR[state.job]===id);
 const jobName = () => t(state.job)+(state.extra?" + "+t(PAIR[state.job]):"");
+// A job without a price for this many hours (homework during 2 hours of babysitting) costs its 1-hour price
+const priceFor = (id,h) => {const p=JOBS.find(j=>j.id===id).price; return p[h]||p[1];};
+const chf = p => `CHF ${p[0]}–${p[1]}`;
+const total = () => {const a=priceFor(state.job,state.hours); if(!state.extra) return chf(a); const b=priceFor(PAIR[state.job],state.hours); return chf([a[0]+b[0],a[1]+b[1]]);};
 const range = h => `${h}:00–${h+state.hours}:00`;
 
 function isFree(day,h){
@@ -230,9 +276,9 @@ function render(){
   if(state.time!==null&&!isFree(state.day,state.time)) state.time=null;
 
   $("jobs").replaceChildren(); $("lengths").replaceChildren(); $("days").replaceChildren(); $("times").replaceChildren();
-  JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${t(j.id)}</b><span>${t(j.info)}</span>`,j.id===state.job,false,"option",()=>{state.job=j.id;state.extra=false;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
+  JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${t(j.id)}</b><span>${t(j.info)}</span><em>${chf(j.price[1])}${j.hours.length>1?` ${t("perHour")}`:""}</em>`,j.id===state.job,false,"option",()=>{state.job=j.id;state.extra=false;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
   $("lengthBox").hidden=job().hours.length<2;
-  job().hours.forEach(h=>choice($("lengths"),"length",h,`<b>${h} ${t(h>1?"hours":"hour")}</b>`,h===state.hours,false,"option",()=>{state.hours=h;}));
+  job().hours.forEach(h=>choice($("lengths"),"length",h,`<b>${h} ${t(h>1?"hours":"hour")}</b><span>${chf(priceFor(state.job,h))}</span>`,h===state.hours,false,"option",()=>{state.hours=h;}));
   list.forEach(d=>{const full=!starts().some(h=>isFree(d,h));
     choice($("days"),"day",d,`<b>${dayName(d)}</b>${full?`<span>${t("full")}</span>`:""}`,d===state.day,full,"option",()=>{state.day=d;state.time=null;});});
   let free=0;
@@ -241,17 +287,17 @@ function render(){
     if(!ok) $("time-"+h).setAttribute("aria-label",range(h)+", "+t("gone"));});
   $("timeHint").textContent=free?`${dayName(state.day,true)}: ${t("left")(free)}`:t("none");
   $("extraBox").hidden=!PAIR[state.job]||state.time===null; $("extra").checked=state.extra;
-  $("extraText").textContent=PAIR[state.job]?t("add_"+PAIR[state.job]):"";
+  $("extraText").textContent=PAIR[state.job]?`${t("add_"+PAIR[state.job])} (+ ${chf(priceFor(PAIR[state.job],state.hours))})`:"";
   $("gradeBox").hidden=!has("english");
   $("rulesBox").hidden=!has("baby"); $("rules").required=has("baby");
-  $("chosen").textContent=state.time===null?`${jobName()}. ${t("pick")}`:`${jobName()}, ${dayName(state.day,true)}, ${range(state.time)}`;
+  $("chosen").textContent=state.time===null?`${jobName()}. ${t("pick")}`:`${jobName()}, ${dayName(state.day,true)}, ${range(state.time)}. ${t("tPrice")}: ${total()}`;
 }
 function booking(){
   return {job:state.job,extra:state.extra,day:state.day,time:state.time,hours:state.hours,name:$("name").value.trim(),email:$("email").value.trim(),address:$("address").value.trim(),
     grade:has("english")?$("grade").value:"",rules:has("baby")?$("rules").value.trim():"",notes:$("notes").value.trim(),website:$("website").value};
 }
 function asText(b){
-  return [`${t("tJob")}: ${jobName()}`,state.extra&&t("tBoth"),`${t("tWhen")}: ${dayName(b.day,true)}, ${range(b.time)}`,`${t("tName")}: ${b.name}`,`${t("tEmail")}: ${b.email}`,`${t("tAddress")}: ${b.address}`,
+  return [`${t("tJob")}: ${jobName()}`,`${t("tPrice")}: ${total()}`,`${t("tWhen")}: ${dayName(b.day,true)}, ${range(b.time)}`,`${t("tName")}: ${b.name}`,`${t("tEmail")}: ${b.email}`,`${t("tAddress")}: ${b.address}`,
     b.grade&&`${t("grade")}: ${b.grade}`,b.rules&&`${t("tRules")}:\n${b.rules}`,b.notes&&`${t("tNotes")}: ${b.notes}`].filter(Boolean).join("\n");
 }
 function finish(title,text,copy){
@@ -287,15 +333,42 @@ $("extra").onchange=()=>{state.extra=$("extra").checked; render();};
 $("again").onclick=()=>{state.time=null; state.extra=false; $("notes").value=""; $("done").hidden=true; $("form").hidden=false; render(); loadTaken().catch(()=>{}); scrollTo(0,0);};
 $("mail").textContent=SETTINGS.email; $("mail").href="mailto:"+SETTINGS.email;
 GRADES.forEach(g=>$("grade").add(new Option(g)));
+/* Tip jar: each tip is a file named date-time-amount.txt, so only someone who can write to the repository can add one */
+let tips=null; // null = not loaded
+function showTips(){
+  const sum=tips&&tips.reduce((a,b)=>a+b,0)/100, money=tips?"CHF "+(Number.isInteger(sum)?sum:sum.toFixed(2)):"";
+  $("jarTotal").textContent=money; $("tipsTotal").textContent=money;
+  $("tipsCount").textContent=!tips?t("tipsUnknown"):tips.length?t("tipsCount")(tips.length):t("tipsNone");
+  $("coins").innerHTML=Array.from({length:Math.min(tips?tips.length:0,16)},(_,i)=>`<circle cx="${11.5+(i%4)*8.4}" cy="${46.5-Math.floor(i/4)*7}" r="4"/>`).join("");
+}
+async function loadTips(){
+  try{
+    const r=await fetch(`https://api.github.com/repos/${SETTINGS.repo}/contents/tips`,{cache:"no-cache"});
+    if(r.status===404) tips=[];
+    else if(r.ok) tips=(await r.json()).map(f=>/^\d{4}-\d{2}-\d{2}-\d{6}-(\d+)\.(\d{2})\.txt$/.exec(f.name)).filter(Boolean).map(m=>m[1]*100+ +m[2]);
+  }catch(e){}
+  showTips();
+}
+$("jar").onclick=()=>{try{$("owner").open=localStorage.getItem("owner")==="1";}catch(e){} $("tips").showModal(); loadTips();};
+$("tipsClose").onclick=()=>$("tips").close();
+$("tipForm").onsubmit=e=>{
+  e.preventDefault();
+  const amount=Number($("tipAmount").value).toFixed(2), n=new Date(), name=`tips/${iso(n)}-${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}-${amount}.txt`;
+  try{localStorage.setItem("owner","1");}catch(e){}
+  open(`https://github.com/${SETTINGS.repo}/new/main?filename=${encodeURIComponent(name)}&value=${encodeURIComponent("Tip: CHF "+amount)}`,"_blank","noopener");
+  $("tipAmount").value="";
+};
+addEventListener("focus",()=>{if($("tips").open) loadTips();});
 function setLang(l){
   lang=l; document.documentElement.lang=l; $("error").textContent="";
   document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t);});
-  $("switch").lang=l==="en"?"fr":"en"; render();
+  $("switch").lang=l==="en"?"fr":"en"; render(); showTips();
 }
 $("switch").onclick=()=>setLang(lang==="en"?"fr":"en");
 document.querySelectorAll("[data-lang]").forEach(b=>{b.onclick=()=>{setLang(b.dataset.lang); $("ask").close(); scrollTo(0,0);};});
 setLang("en");
 $("ask").showModal();
+loadTips();
 loadTaken().catch(()=>{$("timeHint").textContent=t("noLoad");});
 </script>
 </body>
