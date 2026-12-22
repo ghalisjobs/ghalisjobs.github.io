@@ -51,6 +51,8 @@ legend{margin-bottom:.8rem}
 .extra:has(:checked){background:var(--pop)}
 .extra b{display:block;line-height:1.3}
 input#extra{width:1.5rem;height:1.5rem;flex:none;margin:.05rem 0 0;padding:0;accent-color:var(--grass)}
+.know{border-left:5px solid var(--pop);padding:.1rem 0 .1rem 1rem;margin:0 0 1.5rem}
+.know ul{margin:.3rem 0 0;padding-left:1.1rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
 .wide{grid-column:1/-1}
 .field label{display:block;font-weight:700;margin-bottom:.3rem}
@@ -119,6 +121,7 @@ dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;lett
     <h2 data-t="yours">Your booking</h2>
     <p class="chosen" id="chosen" aria-live="polite"></p>
     <label class="extra" id="extraBox" hidden><input type="checkbox" id="extra"><span><b id="extraText"></b><span data-t="bothPrices"></span></span></label>
+    <div class="know" id="babyNote" hidden><b data-t="know"></b><ul><li data-t="knowWipe"></li><li data-t="knowSnack"></li></ul></div>
     <div class="grid">
       <div class="field"><label for="name" data-t="name">Your name</label><input id="name" autocomplete="name" maxlength="80" required></div>
       <div class="field"><label for="email" data-t="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="120" required></div>
@@ -167,6 +170,7 @@ const SETTINGS = {
   weekdays: [0,2,3,4,5,6],  // every day except Monday (0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday)
   opens: 12, closes: 17,    // 12:00 to 17:00
   closed: ["12-25","01-01"], // days off every year, month-day: Christmas Day, New Year's Day
+  maxPerDay: 3,             // most hours of work in one day
   daysShown: 12,
   // Times already booked, for example: "2026-12-24": [12, 13]
   taken: {},
@@ -196,6 +200,7 @@ const TEXT = {
     add_english:"Do you also want English homework help at the same time?", add_baby:"Do you also want babysitting at the same time?", bothPrices:"Tick to add it. You pay the price of both.", tPrice:"Price", perHour:"per hour", priceNote:"Prices are in Swiss francs. You agree the exact price with Ghali before the job starts.",
     jar:"Community tip jar", tipsNone:"No tips yet", tipsCount:n=>n>1?n+" tips so far. Thank you!":"1 tip so far. Thank you!", tipsUnknown:"The total can't be loaded right now.", tipsHow:"Happy with the job? You can give Ghali a tip in person. It is never required.",
     owner:"I'm Ghali: add a tip", tipAmount:"Tip in CHF", tipAdd:"Add to the jar", tipHelp:"GitHub opens with the tip filled in. Press the green Commit changes button to save it. Only Ghali's account can do this.", close:"Close",
+    know:"Before you book babysitting", knowWipe:"Children must be able to use the toilet and wipe themselves.", knowSnack:"Please leave simple snacks ready in case they get hungry. Ghali doesn't cook or heat up food, so you can give them their meal when you're back.",
     full:"Full", gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left on this day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
     tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
     mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
@@ -214,6 +219,7 @@ const TEXT = {
     add_english:"Voulez-vous aussi l'aide aux devoirs d'anglais en même temps ?", add_baby:"Voulez-vous aussi la garde d'enfants en même temps ?", bothPrices:"Cochez pour l'ajouter. Vous payez le prix des deux.", tPrice:"Prix", perHour:"par heure", priceNote:"Les prix sont en francs suisses. Vous fixez le prix exact avec Ghali avant le début du travail.",
     jar:"Cagnotte de la communauté", tipsNone:"Pas encore de pourboire", tipsCount:n=>n>1?n+" pourboires jusqu'ici. Merci !":"1 pourboire jusqu'ici. Merci !", tipsUnknown:"Impossible de charger le total pour le moment.", tipsHow:"Content du travail ? Vous pouvez donner un pourboire à Ghali en personne. Ce n'est jamais obligatoire.",
     owner:"Je suis Ghali : ajouter un pourboire", tipAmount:"Pourboire en CHF", tipAdd:"Ajouter à la cagnotte", tipHelp:"GitHub s'ouvre avec le pourboire déjà rempli. Appuyez sur le bouton vert Commit changes pour l'enregistrer. Seul le compte de Ghali peut le faire.", close:"Fermer",
+    know:"Avant de réserver une garde", knowWipe:"Les enfants doivent savoir aller aux toilettes et s'essuyer seuls.", knowSnack:"Merci de laisser des en-cas simples déjà prêts au cas où ils auraient faim. Ghali ne cuisine pas et ne réchauffe rien : vous pourrez leur donner leur repas à votre retour.",
     full:"Complet", gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre ce jour-là.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
     tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
     mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
@@ -229,6 +235,8 @@ const t = k => TEXT[lang][k];
 const $ = id => document.getElementById(id);
 const state = {job:"lawn", hours:1, day:null, time:null, extra:false};
 let taken = structuredClone(SETTINGS.taken);
+let worked = {}; // hours booked per day, from the backend
+const hoursBooked = day => new Set(SETTINGS.taken[day]||[]).size+(worked[day]||0);
 const pad = n => String(n).padStart(2,"0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const dateOf = s => new Date(s+"T12:00:00");
@@ -245,7 +253,7 @@ const total = () => {const a=priceFor(state.job,state.hours); if(!state.extra) r
 const range = h => `${h}:00–${h+state.hours}:00`;
 
 function isFree(day,h){
-  if(h+state.hours>SETTINGS.closes) return false;
+  if(h+state.hours>SETTINGS.closes||hoursBooked(day)+state.hours>SETTINGS.maxPerDay) return false;
   const start=dateOf(day); start.setHours(h,0,0,0);
   if(start<=new Date()) return false;
   for(let i=0;i<state.hours;i++) if((taken[day]||[]).includes(h+i)) return false;
@@ -289,7 +297,7 @@ function render(){
   $("extraBox").hidden=!PAIR[state.job]||state.time===null; $("extra").checked=state.extra;
   $("extraText").textContent=PAIR[state.job]?`${t("add_"+PAIR[state.job])} (+ ${chf(priceFor(PAIR[state.job],state.hours))})`:"";
   $("gradeBox").hidden=!has("english");
-  $("rulesBox").hidden=!has("baby"); $("rules").required=has("baby");
+  $("rulesBox").hidden=$("babyNote").hidden=!has("baby"); $("rules").required=has("baby");
   $("chosen").textContent=state.time===null?`${jobName()}. ${t("pick")}`:`${jobName()}, ${dayName(state.day,true)}, ${range(state.time)}. ${t("tPrice")}: ${total()}`;
 }
 function booking(){
@@ -307,7 +315,7 @@ async function loadTaken(){
   if(!SETTINGS.backend) return;
   const r=await fetch(SETTINGS.backend), data=await r.json();
   if(!data.taken) throw new Error("bad reply");
-  taken=structuredClone(SETTINGS.taken);
+  taken=structuredClone(SETTINGS.taken); worked=data.worked||{};
   for(const d in data.taken) taken[d]=[...(taken[d]||[]),...data.taken[d]];
   render();
 }
