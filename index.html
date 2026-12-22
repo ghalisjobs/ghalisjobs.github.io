@@ -64,6 +64,12 @@ a{color:var(--grass);overflow-wrap:anywhere}
 footer{color:#fff;max-width:46rem;margin:2rem auto 0}
 footer a{color:#fff}
 .trap{position:absolute;left:-999rem}
+#switch{display:block;margin:0 0 1rem auto;padding:.35rem .8rem;font-size:1rem;background:none;color:var(--grass);border:2px solid var(--line)}
+#switch:hover{background:var(--tint)}
+dialog{border:0;background:var(--paper);padding:clamp(1.6rem,6vw,3rem);width:min(30rem,calc(100% - 2rem));color:var(--ink)}
+dialog::backdrop{background:var(--grass)}
+dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;letter-spacing:-.02em;color:var(--grass)}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 [hidden]{display:none!important}
 @media(max-width:34rem){.jobs,.grid{grid-template-columns:1fr}.tab{font-size:1.1rem}}
 @media(prefers-reduced-motion:reduce){.tab{transition:none}}
@@ -73,29 +79,30 @@ footer a{color:#fff}
 <main>
 <form id="form">
   <section class="sheet flyer">
+    <button type="button" id="switch" data-t="other">Français</button>
     <h1>Ghali's Jobs</h1>
-    <p class="lead">Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.</p>
+    <p class="lead" data-t="lead">Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.</p>
 
-    <fieldset><legend>What do you need?</legend><div class="jobs" id="jobs"></div></fieldset>
-    <fieldset id="lengthBox" hidden><legend>For how long?</legend><div class="row" id="lengths"></div></fieldset>
-    <fieldset><legend>Which day?</legend><div class="row" id="days"></div></fieldset>
-    <fieldset class="tear"><legend>Available times</legend><p class="hint" id="timeHint" role="status"></p><div class="tabs" id="times"></div></fieldset>
+    <fieldset><legend data-t="what">What do you need?</legend><div class="jobs" id="jobs"></div></fieldset>
+    <fieldset id="lengthBox" hidden><legend data-t="long">For how long?</legend><div class="row" id="lengths"></div></fieldset>
+    <fieldset><legend data-t="which">Which day?</legend><div class="row" id="days"></div></fieldset>
+    <fieldset class="tear"><legend data-t="avail">Available times</legend><p class="hint" id="timeHint" role="status"></p><div class="tabs" id="times"></div></fieldset>
   </section>
 
   <section class="sheet slip" id="slip">
-    <h2>Your booking</h2>
+    <h2 data-t="yours">Your booking</h2>
     <p class="chosen" id="chosen" aria-live="polite"></p>
     <div class="grid">
-      <div class="field"><label for="name">Your name</label><input id="name" autocomplete="name" maxlength="80" required></div>
-      <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="120" required></div>
-      <div class="field wide"><label for="address">Address for the job</label><input id="address" autocomplete="street-address" maxlength="160" required></div>
-      <div class="field wide" id="gradeBox" hidden><label for="grade">School year</label><select id="grade"></select></div>
-      <div class="field wide" id="rulesBox" hidden><label for="rules">Your babysitting rules</label><small>These are emailed to Ghali with the booking: children's ages, allergies, snacks, screen time, bedtime, and a number to call.</small><textarea id="rules" maxlength="700"></textarea></div>
-      <div class="field wide"><label for="notes">Anything else? (optional)</label><textarea id="notes" maxlength="400"></textarea></div>
+      <div class="field"><label for="name" data-t="name">Your name</label><input id="name" autocomplete="name" maxlength="80" required></div>
+      <div class="field"><label for="email" data-t="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="120" required></div>
+      <div class="field wide"><label for="address" data-t="address">Address for the job</label><input id="address" autocomplete="street-address" maxlength="160" required></div>
+      <div class="field wide" id="gradeBox" hidden><label for="grade" data-t="grade">School year</label><select id="grade"></select></div>
+      <div class="field wide" id="rulesBox" hidden><label for="rules" data-t="rules">Your babysitting rules</label><small data-t="rulesHelp">These are emailed to Ghali with the booking: children's ages, allergies, snacks, screen time, bedtime, and a number to call.</small><textarea id="rules" maxlength="700"></textarea></div>
+      <div class="field wide"><label for="notes" data-t="notes">Anything else? (optional)</label><textarea id="notes" maxlength="400"></textarea></div>
     </div>
     <div class="trap" aria-hidden="true"><label>Leave empty <input id="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="error" id="error" role="alert"></p>
-    <button id="send">Book this time</button>
+    <button id="send" data-t="send">Book this time</button>
   </section>
 </form>
 
@@ -103,42 +110,81 @@ footer a{color:#fff}
   <h2 id="doneTitle"></h2>
   <p id="doneText"></p>
   <pre id="doneCopy"></pre>
-  <button type="button" id="again">Make another booking</button>
+  <button type="button" id="again" data-t="again">Make another booking</button>
 </section>
 </main>
-<footer>Questions? Email <a id="mail"></a></footer>
+<footer><span data-t="questions">Questions? Email</span> <a id="mail"></a></footer>
+<dialog id="ask" aria-labelledby="askTitle">
+  <h2 id="askTitle"><span lang="fr">Français ?</span><br>Ou / Or English?</h2>
+  <div class="langs"><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="en">English</button></div>
+</dialog>
 
 <script>
 /* ===== SETTINGS: change things here ===== */
 const SETTINGS = {
   email: "yudeedd14@gmail.com",
   firstDay: "2026-12-24",   // first day you work
-  weekdays: [4],            // 0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday
+  weekdays: [0,2,3,4,5,6],  // every day except Monday (0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday)
   opens: 12, closes: 17,    // 12:00 to 17:00
-  daysShown: 6,
+  daysShown: 12,
   // Times already booked, for example: "2026-12-24": [12, 13]
   taken: {},
   // Paste your Google Apps Script web app link here to make booked times disappear by themselves
   backend: ""
 };
 const JOBS = [
-  {id:"lawn",  name:"Lawn mowing",      info:"1 hour",      hours:[1]},
-  {id:"car",   name:"Car washing",      info:"1 hour",      hours:[1]},
-  {id:"baby",  name:"Babysitting",      info:"1 or 2 hours",hours:[1,2]},
-  {id:"english",name:"English homework",info:"3P to 6P, 1 hour",hours:[1]}
+  {id:"lawn",    info:"info1",      hours:[1]},
+  {id:"car",     info:"info1",      hours:[1]},
+  {id:"baby",    info:"info2",      hours:[1,2]},
+  {id:"english", info:"infoSchool", hours:[1]}
 ];
 // Swiss school years: grade 1 = 3P, grade 4 = 6P
 const GRADES = ["Troisième (3P)","Quatrième (4P)","Cinquième (5P)","Sixième (6P)"];
+const TEXT = {
+  en: {
+    locale:"en-GB", lead:"Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.",
+    what:"What do you need?", long:"For how long?", which:"Which day?", avail:"Available times", yours:"Your booking",
+    name:"Your name", email:"Your email", address:"Address for the job", grade:"School year", rules:"Your babysitting rules",
+    rulesHelp:"These are emailed to Ghali with the booking: children's ages, allergies, snacks, screen time, bedtime, and a number to call.",
+    notes:"Anything else? (optional)", send:"Book this time", sending:"Booking…", again:"Make another booking", questions:"Questions? Email", other:"Français",
+    lawn:"Lawn mowing", car:"Car washing", baby:"Babysitting", english:"English homework",
+    info1:"1 hour", info2:"1 or 2 hours", infoSchool:"3P to 6P, 1 hour", hour:"hour", hours:"hours",
+    full:"Full", gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left on this day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
+    tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
+    mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
+    okTitle:"You're booked", okText:"Ghali has your booking, and a confirmation is on its way to your email.",
+    justTaken:"Someone just took that time. Pick another one above.", refused:"That booking was not accepted. Check the details, or email ", failed:"The booking may not have gone through. To check, email ",
+    noLoad:"Could not check the latest bookings. Ghali will confirm your time by email."
+  },
+  fr: {
+    locale:"fr-CH", lead:"Salut, moi c'est Ghali. Je tonds les pelouses, je lave les voitures, je garde les enfants et j'aide aux devoirs d'anglais. Choisissez un service, puis détachez une heure.",
+    what:"De quoi avez-vous besoin ?", long:"Pour combien de temps ?", which:"Quel jour ?", avail:"Heures disponibles", yours:"Votre réservation",
+    name:"Votre nom", email:"Votre e-mail", address:"Adresse du travail", grade:"Année scolaire", rules:"Vos règles pour la garde",
+    rulesHelp:"Elles sont envoyées à Ghali par e-mail avec la réservation : âge des enfants, allergies, goûter, temps d'écran, heure du coucher et numéro à appeler.",
+    notes:"Autre chose ? (facultatif)", send:"Réserver cette heure", sending:"Réservation…", again:"Faire une autre réservation", questions:"Des questions ? Écrivez à", other:"English",
+    lawn:"Tonte de pelouse", car:"Lavage de voiture", baby:"Garde d'enfants", english:"Devoirs d'anglais",
+    info1:"1 heure", info2:"1 ou 2 heures", infoSchool:"3P à 6P, 1 heure", hour:"heure", hours:"heures",
+    full:"Complet", gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre ce jour-là.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
+    tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
+    mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
+    okTitle:"C'est réservé", okText:"Ghali a reçu votre réservation. Une confirmation arrive dans votre boîte e-mail.",
+    justTaken:"Quelqu'un vient de prendre cette heure. Choisissez-en une autre ci-dessus.", refused:"La réservation n'a pas été acceptée. Vérifiez les informations ou écrivez à ", failed:"La réservation n'est peut-être pas passée. Pour vérifier, écrivez à ",
+    noLoad:"Impossible de vérifier les dernières réservations. Ghali confirmera l'heure par e-mail."
+  }
+};
 /* ======================================== */
 
+let lang="en";
+const t = k => TEXT[lang][k];
 const $ = id => document.getElementById(id);
 const state = {job:"lawn", hours:1, day:null, time:null};
 let taken = structuredClone(SETTINGS.taken);
 const pad = n => String(n).padStart(2,"0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const dateOf = s => new Date(s+"T12:00:00");
-const dayName = (s,long) => dateOf(s).toLocaleDateString("en-GB",{weekday:long?"long":"short",day:"numeric",month:long?"long":"short"});
+const dayName = (s,long) => dateOf(s).toLocaleDateString(t("locale"),{weekday:long?"long":"short",day:"numeric",month:long?"long":"short"});
 const job = () => JOBS.find(j=>j.id===state.job);
+const jobName = () => t(state.job);
 const range = h => `${h}:00–${h+state.hours}:00`;
 
 function isFree(day,h){
@@ -173,27 +219,27 @@ function render(){
   if(state.time!==null&&!isFree(state.day,state.time)) state.time=null;
 
   $("jobs").replaceChildren(); $("lengths").replaceChildren(); $("days").replaceChildren(); $("times").replaceChildren();
-  JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${j.name}</b><span>${j.info}</span>`,j.id===state.job,false,"option",()=>{state.job=j.id;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
+  JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${t(j.id)}</b><span>${t(j.info)}</span>`,j.id===state.job,false,"option",()=>{state.job=j.id;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
   $("lengthBox").hidden=job().hours.length<2;
-  job().hours.forEach(h=>choice($("lengths"),"length",h,`<b>${h} hour${h>1?"s":""}</b>`,h===state.hours,false,"option",()=>{state.hours=h;}));
+  job().hours.forEach(h=>choice($("lengths"),"length",h,`<b>${h} ${t(h>1?"hours":"hour")}</b>`,h===state.hours,false,"option",()=>{state.hours=h;}));
   list.forEach(d=>{const full=!starts().some(h=>isFree(d,h));
-    choice($("days"),"day",d,`<b>${dayName(d)}</b>${full?"<span>Full</span>":""}`,d===state.day,full,"option",()=>{state.day=d;state.time=null;});});
+    choice($("days"),"day",d,`<b>${dayName(d)}</b>${full?`<span>${t("full")}</span>`:""}`,d===state.day,full,"option",()=>{state.day=d;state.time=null;});});
   let free=0;
   starts().forEach(h=>{const ok=isFree(state.day,h); free+=ok;
-    choice($("times"),"time",h,`<span>${ok?range(h):"Gone"}</span>`,h===state.time,!ok,"tab",()=>{state.time=h;});
-    if(!ok) $("time-"+h).setAttribute("aria-label",range(h)+", gone");});
-  $("timeHint").textContent=free?`${dayName(state.day,true)}: ${free} ${free>1?"times":"time"} left`:"No times left on this day.";
+    choice($("times"),"time",h,`<span>${ok?range(h):t("gone")}</span>`,h===state.time,!ok,"tab",()=>{state.time=h;});
+    if(!ok) $("time-"+h).setAttribute("aria-label",range(h)+", "+t("gone"));});
+  $("timeHint").textContent=free?`${dayName(state.day,true)}: ${t("left")(free)}`:t("none");
   $("gradeBox").hidden=state.job!=="english";
   $("rulesBox").hidden=state.job!=="baby"; $("rules").required=state.job==="baby";
-  $("chosen").textContent=state.time===null?`${job().name}. Pick a time above to continue.`:`${job().name}, ${dayName(state.day,true)}, ${range(state.time)}`;
+  $("chosen").textContent=state.time===null?`${jobName()}. ${t("pick")}`:`${jobName()}, ${dayName(state.day,true)}, ${range(state.time)}`;
 }
 function booking(){
   return {job:state.job,day:state.day,time:state.time,hours:state.hours,name:$("name").value.trim(),email:$("email").value.trim(),address:$("address").value.trim(),
     grade:state.job==="english"?$("grade").value:"",rules:state.job==="baby"?$("rules").value.trim():"",notes:$("notes").value.trim(),website:$("website").value};
 }
 function asText(b){
-  return [`Job: ${job().name}`,`When: ${dayName(b.day,true)}, ${range(b.time)}`,`Name: ${b.name}`,`Email: ${b.email}`,`Address: ${b.address}`,
-    b.grade&&`School year: ${b.grade}`,b.rules&&`Babysitting rules:\n${b.rules}`,b.notes&&`Notes: ${b.notes}`].filter(Boolean).join("\n");
+  return [`${t("tJob")}: ${jobName()}`,`${t("tWhen")}: ${dayName(b.day,true)}, ${range(b.time)}`,`${t("tName")}: ${b.name}`,`${t("tEmail")}: ${b.email}`,`${t("tAddress")}: ${b.address}`,
+    b.grade&&`${t("grade")}: ${b.grade}`,b.rules&&`${t("tRules")}:\n${b.rules}`,b.notes&&`${t("tNotes")}: ${b.notes}`].filter(Boolean).join("\n");
 }
 function finish(title,text,copy){
   $("form").hidden=true; $("done").hidden=false; $("doneTitle").textContent=title; $("doneText").textContent=text; $("doneCopy").textContent=copy; $("done").focus();
@@ -208,27 +254,35 @@ async function loadTaken(){
 }
 $("form").onsubmit=async e=>{
   e.preventDefault(); $("error").textContent="";
-  if(state.time===null){$("error").textContent="Pick a time first."; $("times").scrollIntoView({block:"center"}); return;}
+  if(state.time===null){$("error").textContent=t("pickFirst"); $("times").scrollIntoView({block:"center"}); return;}
   const b=booking(), text=asText(b);
   if(!SETTINGS.backend){
-    location.href=`mailto:${SETTINGS.email}?subject=${encodeURIComponent(`Booking: ${job().name}, ${dayName(b.day)}, ${range(b.time)}`)}&body=${encodeURIComponent(text)}`;
-    finish("One step left: press send",`Your email app should open with this booking filled in. Send it and Ghali will reply. If nothing opened, copy the text below and email it to ${SETTINGS.email}.`,text);
+    location.href=`mailto:${SETTINGS.email}?subject=${encodeURIComponent(`${t("subject")}: ${jobName()}, ${dayName(b.day)}, ${range(b.time)}`)}&body=${encodeURIComponent(text)}`;
+    finish(t("mailTitle"),t("mailText")+SETTINGS.email+".",text);
     return;
   }
-  $("send").disabled=true; $("send").textContent="Booking…";
+  $("send").disabled=true; $("send").textContent=t("sending");
   try{
     const r=await fetch(SETTINGS.backend,{method:"POST",body:JSON.stringify(b)}), data=await r.json();
-    if(data.ok) finish("You're booked","Ghali has your booking, and a confirmation is on its way to your email.",text);
-    else if(data.error==="taken"){await loadTaken(); state.time=null; render(); $("error").textContent="Someone just took that time. Pick another one above.";}
-    else $("error").textContent=`That booking was not accepted. Check the details, or email ${SETTINGS.email}.`;
-  }catch(err){$("error").textContent=`The booking may not have gone through. Email ${SETTINGS.email} to check.`;}
-  $("send").disabled=false; $("send").textContent="Book this time";
+    if(data.ok) finish(t("okTitle"),t("okText"),text);
+    else if(data.error==="taken"){await loadTaken(); state.time=null; render(); $("error").textContent=t("justTaken");}
+    else $("error").textContent=t("refused")+SETTINGS.email+".";
+  }catch(err){$("error").textContent=t("failed")+SETTINGS.email+".";}
+  $("send").disabled=false; $("send").textContent=t("send");
 };
 $("again").onclick=()=>{state.time=null; $("notes").value=""; $("done").hidden=true; $("form").hidden=false; render(); loadTaken().catch(()=>{}); scrollTo(0,0);};
 $("mail").textContent=SETTINGS.email; $("mail").href="mailto:"+SETTINGS.email;
 GRADES.forEach(g=>$("grade").add(new Option(g)));
-render();
-loadTaken().catch(()=>{$("timeHint").textContent="Could not check the latest bookings. Ghali will confirm your time by email.";});
+function setLang(l){
+  lang=l; document.documentElement.lang=l; $("error").textContent="";
+  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t);});
+  $("switch").lang=l==="en"?"fr":"en"; render();
+}
+$("switch").onclick=()=>setLang(lang==="en"?"fr":"en");
+document.querySelectorAll("[data-lang]").forEach(b=>{b.onclick=()=>{setLang(b.dataset.lang); $("ask").close(); scrollTo(0,0);};});
+setLang("en");
+$("ask").showModal();
+loadTaken().catch(()=>{$("timeHint").textContent=t("noLoad");});
 </script>
 </body>
 </html>
