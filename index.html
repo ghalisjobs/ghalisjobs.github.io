@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ghali's Jobs</title>
-<meta name="description" content="Book Ghali for lawn mowing, car washing, babysitting or English homework help.">
+<meta name="description" content="Book Ghali for lawn mowing, babysitting or English homework help.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23235c3a'/><text x='16' y='24' font-size='23' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>G</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@ fieldset{border:0;margin:0 0 2.25rem;padding:0;min-width:0}
 legend{margin-bottom:.8rem}
 .hint{color:var(--soft);margin:0 0 .8rem}
 .pick{position:absolute;opacity:0;width:1px;height:1px}
-.jobs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.jobs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem}
 .option{display:block;height:100%;border:2px solid var(--line);border-radius:8px;padding:.8rem 1rem;cursor:pointer}
 .option b{display:block;font-weight:700;font-size:1.13rem;line-height:1.25}
 .option span{color:var(--soft);font-size:1rem}
@@ -112,7 +112,7 @@ dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;lett
       <button type="button" id="switch" data-t="other">Français</button>
     </div>
     <h1>Ghali's Jobs</h1>
-    <p class="lead" data-t="lead">Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.</p>
+    <p class="lead" data-t="lead">Hi, I'm Ghali. I mow lawns, babysit and help with English homework. Pick a job, then tear off a time.</p>
 
     <fieldset><legend data-t="what">What do you need?</legend><div class="jobs" id="jobs"></div><p class="hint note" data-t="priceNote"></p></fieldset>
     <fieldset id="lengthBox" hidden><legend data-t="long">For how long?</legend><div class="row" id="lengths"></div></fieldset>
@@ -187,7 +187,6 @@ const SETTINGS = {
 // price: CHF from-to for each number of hours
 const JOBS = [
   {id:"lawn",    info:"info1",      hours:[1],   price:{1:[12,15]}},
-  {id:"car",     info:"info1",      hours:[1],   price:{1:[12,15]}},
   {id:"baby",    info:"info2",      hours:[1,2], price:{1:[10,12], 2:[20,24]}},
   {id:"english", info:"infoSchool", hours:[1],   price:{1:[12,15]}}
 ];
@@ -195,12 +194,12 @@ const JOBS = [
 const GRADES = ["Troisième (3P)","Quatrième (4P)","Cinquième (5P)","Sixième (6P)"];
 const TEXT = {
   en: {
-    locale:"en-GB", lead:"Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.",
+    locale:"en-GB", lead:"Hi, I'm Ghali. I mow lawns, babysit and help with English homework. Pick a job, then tear off a time.",
     what:"What do you need?", long:"For how long?", avail:"Available times", yours:"Your booking",
     name:"Your name", email:"Your email", address:"Your address and a short description of your house must be sent to Ghali by email, not on this page.", addressHere:"(write your address here)", addressReply:"to be sent by email", grade:"School year", rules:"Your babysitting rules",
     rulesHelp:"These are emailed to Ghali with the booking: children's ages, allergies, snacks, screen time, bedtime, and a number to call.",
     notes:"Anything else? (optional)", send:"Book this time", sending:"Booking…", again:"Make another booking", questions:"Questions? Email", other:"Français",
-    lawn:"Lawn mowing", car:"Car washing", baby:"Babysitting", english:"English homework",
+    lawn:"Lawn mowing", baby:"Babysitting", english:"English homework",
     info1:"1 hour", info2:"1 or 2 hours", infoSchool:"3P to 6P, 1 hour", hour:"hour", hours:"hours",
     add_english:"Do you also want English homework help at the same time?", add_baby:"Do you also want babysitting at the same time?", bothPrices:"Tick to add it. You pay the price of both.", tPrice:"Price", perHour:"per hour", priceNote:"Prices are in Swiss francs. You agree the exact price with Ghali before the job starts.",
     jar:"Community tip jar", tipsNone:"No tips yet", tipsCount:n=>n>1?n+" tips so far. Thank you!":"1 tip so far. Thank you!", tipsUnknown:"The total can't be loaded right now.", tipsHow:"Happy with the job? You can give Ghali a tip in person. It is never required.",
@@ -216,12 +215,12 @@ const TEXT = {
     noLoad:"Could not check the latest bookings. Ghali will confirm your time by email."
   },
   fr: {
-    locale:"fr-CH", lead:"Salut, moi c'est Ghali. Je tonds les pelouses, je lave les voitures, je garde les enfants et j'aide aux devoirs d'anglais. Choisissez un service, puis détachez une heure.",
+    locale:"fr-CH", lead:"Salut, moi c'est Ghali. Je tonds les pelouses, je garde les enfants et j'aide aux devoirs d'anglais. Choisissez un service, puis détachez une heure.",
     what:"De quoi avez-vous besoin ?", long:"Pour combien de temps ?", avail:"Heures disponibles", yours:"Votre réservation",
     name:"Votre nom", email:"Votre e-mail", address:"Votre adresse et une courte description de votre maison doivent être envoyées à Ghali par e-mail, pas sur cette page.", addressHere:"(écrivez votre adresse ici)", addressReply:"à envoyer par e-mail", grade:"Année scolaire", rules:"Vos règles pour la garde",
     rulesHelp:"Elles sont envoyées à Ghali par e-mail avec la réservation : âge des enfants, allergies, goûter, temps d'écran, heure du coucher et numéro à appeler.",
     notes:"Autre chose ? (facultatif)", send:"Réserver cette heure", sending:"Réservation…", again:"Faire une autre réservation", questions:"Des questions ? Écrivez à", other:"English",
-    lawn:"Tonte de pelouse", car:"Lavage de voiture", baby:"Garde d'enfants", english:"Devoirs d'anglais",
+    lawn:"Tonte de pelouse", baby:"Garde d'enfants", english:"Devoirs d'anglais",
     info1:"1 heure", info2:"1 ou 2 heures", infoSchool:"3P à 6P, 1 heure", hour:"heure", hours:"heures",
     add_english:"Voulez-vous aussi l'aide aux devoirs d'anglais en même temps ?", add_baby:"Voulez-vous aussi la garde d'enfants en même temps ?", bothPrices:"Cochez pour l'ajouter. Vous payez le prix des deux.", tPrice:"Prix", perHour:"par heure", priceNote:"Les prix sont en francs suisses. Vous fixez le prix exact avec Ghali avant le début du travail.",
     jar:"Cagnotte de la communauté", tipsNone:"Pas encore de pourboire", tipsCount:n=>n>1?n+" pourboires jusqu'ici. Merci !":"1 pourboire jusqu'ici. Merci !", tipsUnknown:"Impossible de charger le total pour le moment.", tipsHow:"Content du travail ? Vous pouvez donner un pourboire à Ghali en personne. Ce n'est jamais obligatoire.",
