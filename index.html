@@ -199,7 +199,7 @@ const TEXT = {
   en: {
     locale:"en-GB", lead:"Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.",
     what:"What do you need?", long:"For how long?", which:"Which day?", avail:"Available times", yours:"Your booking",
-    name:"Your name", email:"Your email", address:"Your address must be sent to Ghali by email, not on this page.", addressHere:"(write your address here)", addressReply:"to be sent by email", grade:"School year", rules:"Your babysitting rules",
+    name:"Your name", email:"Your email", address:"Your address and a short description of your house must be sent to Ghali by email, not on this page.", addressHere:"(write your address here)", addressReply:"to be sent by email", grade:"School year", rules:"Your babysitting rules",
     rulesHelp:"These are emailed to Ghali with the booking: children's ages, allergies, snacks, screen time, bedtime, and a number to call.",
     notes:"Anything else? (optional)", send:"Book this time", sending:"Booking…", again:"Make another booking", questions:"Questions? Email", other:"Français",
     lawn:"Lawn mowing", car:"Car washing", baby:"Babysitting", english:"English homework",
@@ -211,16 +211,16 @@ const TEXT = {
     notice:"No bookings available until Thursday, 12 PM to 5 PM",
     notOpen:"Booking isn't open yet. Only the test email can book right now.",
     full:"Full", gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left on this day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
-    tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
-    mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Add your address, then send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
-    okTitle:"You're booked", okText:"Ghali has your booking, and a confirmation is on its way to your email. Reply to it with your address.",
+    tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tHouse:"What the house looks like", houseHere:"(for example its colour, the floor, the name on the doorbell)", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
+    mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Add your address and describe your house, then send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
+    okTitle:"You're booked", okText:"Ghali has your booking, and a confirmation is on its way to your email. Reply to it with your address and a description of your house.",
     justTaken:"Someone just took that time. Pick another one above.", refused:"That booking was not accepted. Check the details, or email ", failed:"The booking may not have gone through. To check, email ",
     noLoad:"Could not check the latest bookings. Ghali will confirm your time by email."
   },
   fr: {
     locale:"fr-CH", lead:"Salut, moi c'est Ghali. Je tonds les pelouses, je lave les voitures, je garde les enfants et j'aide aux devoirs d'anglais. Choisissez un service, puis détachez une heure.",
     what:"De quoi avez-vous besoin ?", long:"Pour combien de temps ?", which:"Quel jour ?", avail:"Heures disponibles", yours:"Votre réservation",
-    name:"Votre nom", email:"Votre e-mail", address:"Votre adresse doit être envoyée à Ghali par e-mail, pas sur cette page.", addressHere:"(écrivez votre adresse ici)", addressReply:"à envoyer par e-mail", grade:"Année scolaire", rules:"Vos règles pour la garde",
+    name:"Votre nom", email:"Votre e-mail", address:"Votre adresse et une courte description de votre maison doivent être envoyées à Ghali par e-mail, pas sur cette page.", addressHere:"(écrivez votre adresse ici)", addressReply:"à envoyer par e-mail", grade:"Année scolaire", rules:"Vos règles pour la garde",
     rulesHelp:"Elles sont envoyées à Ghali par e-mail avec la réservation : âge des enfants, allergies, goûter, temps d'écran, heure du coucher et numéro à appeler.",
     notes:"Autre chose ? (facultatif)", send:"Réserver cette heure", sending:"Réservation…", again:"Faire une autre réservation", questions:"Des questions ? Écrivez à", other:"English",
     lawn:"Tonte de pelouse", car:"Lavage de voiture", baby:"Garde d'enfants", english:"Devoirs d'anglais",
@@ -232,9 +232,9 @@ const TEXT = {
     notice:"Aucune réservation possible avant jeudi, de 12h à 17h",
     notOpen:"Les réservations ne sont pas encore ouvertes. Seul l'e-mail de test peut réserver pour le moment.",
     full:"Complet", gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre ce jour-là.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
-    tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
-    mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Ajoutez votre adresse, puis envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
-    okTitle:"C'est réservé", okText:"Ghali a reçu votre réservation. Une confirmation arrive dans votre boîte e-mail. Répondez-y avec votre adresse.",
+    tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tHouse:"À quoi ressemble la maison", houseHere:"(par exemple sa couleur, l'étage, le nom sur la sonnette)", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
+    mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Ajoutez votre adresse et décrivez votre maison, puis envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
+    okTitle:"C'est réservé", okText:"Ghali a reçu votre réservation. Une confirmation arrive dans votre boîte e-mail. Répondez-y avec votre adresse et une description de votre maison.",
     justTaken:"Quelqu'un vient de prendre cette heure. Choisissez-en une autre ci-dessus.", refused:"La réservation n'a pas été acceptée. Vérifiez les informations ou écrivez à ", failed:"La réservation n'est peut-être pas passée. Pour vérifier, écrivez à ",
     noLoad:"Impossible de vérifier les dernières réservations. Ghali confirmera l'heure par e-mail."
   }
@@ -316,7 +316,7 @@ function booking(){
     grade:has("english")?$("grade").value:"",rules:has("baby")?$("rules").value.trim():"",notes:$("notes").value.trim(),website:$("website").value};
 }
 function asText(b){
-  return [`${t("tJob")}: ${jobName()}`,`${t("tPrice")}: ${total()}`,`${t("tWhen")}: ${dayName(b.day,true)}, ${range(b.time)}`,`${t("tName")}: ${b.name}`,`${t("tEmail")}: ${b.email}`,`${t("tAddress")}: ${t(SETTINGS.backend?"addressReply":"addressHere")}`,
+  return [`${t("tJob")}: ${jobName()}`,`${t("tPrice")}: ${total()}`,`${t("tWhen")}: ${dayName(b.day,true)}, ${range(b.time)}`,`${t("tName")}: ${b.name}`,`${t("tEmail")}: ${b.email}`,`${t("tAddress")}: ${t(SETTINGS.backend?"addressReply":"addressHere")}`,`${t("tHouse")}: ${t(SETTINGS.backend?"addressReply":"houseHere")}`,
     b.grade&&`${t("grade")}: ${b.grade}`,b.rules&&`${t("tRules")}:\n${b.rules}`,b.notes&&`${t("tNotes")}: ${b.notes}`].filter(Boolean).join("\n");
 }
 function finish(title,text,copy){
