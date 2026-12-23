@@ -116,7 +116,6 @@ dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;lett
 
     <fieldset><legend data-t="what">What do you need?</legend><div class="jobs" id="jobs"></div><p class="hint note" data-t="priceNote"></p></fieldset>
     <fieldset id="lengthBox" hidden><legend data-t="long">For how long?</legend><div class="row" id="lengths"></div></fieldset>
-    <fieldset><legend data-t="which">Which day?</legend><div class="row" id="days"></div></fieldset>
     <fieldset class="tear" id="timesBox"><legend data-t="avail">Available times</legend><p class="hint" id="timeHint" role="status"></p><div class="tabs" id="times"></div></fieldset>
   </section>
 
@@ -178,7 +177,6 @@ const SETTINGS = {
   opens: 12, closes: 17,    // 12:00 to 17:00
   closed: ["12-25","01-01"], // days off every year, month-day: Christmas Day, New Year's Day
   maxPerDay: 3,             // most hours of work in one day
-  daysShown: 12,
   // Times already booked, for example: "2026-12-24": [12, 13]
   taken: {},
   // Paste your Google Apps Script web app link here to make booked times disappear by themselves
@@ -198,7 +196,7 @@ const GRADES = ["Troisième (3P)","Quatrième (4P)","Cinquième (5P)","Sixième 
 const TEXT = {
   en: {
     locale:"en-GB", lead:"Hi, I'm Ghali. I mow lawns, wash cars, babysit and help with English homework. Pick a job, then tear off a time.",
-    what:"What do you need?", long:"For how long?", which:"Which day?", avail:"Available times", yours:"Your booking",
+    what:"What do you need?", long:"For how long?", avail:"Available times", yours:"Your booking",
     name:"Your name", email:"Your email", address:"Your address and a short description of your house must be sent to Ghali by email, not on this page.", addressHere:"(write your address here)", addressReply:"to be sent by email", grade:"School year", rules:"Your babysitting rules",
     rulesHelp:"These are emailed to Ghali with the booking: children's ages, allergies, snacks, screen time, bedtime, and a number to call.",
     notes:"Anything else? (optional)", send:"Book this time", sending:"Booking…", again:"Make another booking", questions:"Questions? Email", other:"Français",
@@ -210,7 +208,7 @@ const TEXT = {
     know:"Before you book babysitting", knowWipe:"Children must be able to use the toilet and wipe themselves.", knowSnack:"Please leave simple snacks ready in case they get hungry. Ghali doesn't cook or heat up food, so you can give them their meal when you're back.",
     notice:"No bookings available until Thursday, 12 PM to 5 PM",
     notOpen:"Booking isn't open yet. Only the test email can book right now.",
-    full:"Full", gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left on this day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
+    gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left today. New times open at 0:00.", offToday:"Ghali isn't working today. New times open at 0:00 on the next working day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
     tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tHouse:"What the house looks like", houseHere:"(for example its colour, the floor, the name on the doorbell)", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
     mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Add your address and describe your house, then send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
     okTitle:"You're booked", okText:"Ghali has your booking, and a confirmation is on its way to your email. Reply to it with your address and a description of your house.",
@@ -219,7 +217,7 @@ const TEXT = {
   },
   fr: {
     locale:"fr-CH", lead:"Salut, moi c'est Ghali. Je tonds les pelouses, je lave les voitures, je garde les enfants et j'aide aux devoirs d'anglais. Choisissez un service, puis détachez une heure.",
-    what:"De quoi avez-vous besoin ?", long:"Pour combien de temps ?", which:"Quel jour ?", avail:"Heures disponibles", yours:"Votre réservation",
+    what:"De quoi avez-vous besoin ?", long:"Pour combien de temps ?", avail:"Heures disponibles", yours:"Votre réservation",
     name:"Votre nom", email:"Votre e-mail", address:"Votre adresse et une courte description de votre maison doivent être envoyées à Ghali par e-mail, pas sur cette page.", addressHere:"(écrivez votre adresse ici)", addressReply:"à envoyer par e-mail", grade:"Année scolaire", rules:"Vos règles pour la garde",
     rulesHelp:"Elles sont envoyées à Ghali par e-mail avec la réservation : âge des enfants, allergies, goûter, temps d'écran, heure du coucher et numéro à appeler.",
     notes:"Autre chose ? (facultatif)", send:"Réserver cette heure", sending:"Réservation…", again:"Faire une autre réservation", questions:"Des questions ? Écrivez à", other:"English",
@@ -231,7 +229,7 @@ const TEXT = {
     know:"Avant de réserver une garde", knowWipe:"Les enfants doivent savoir aller aux toilettes et s'essuyer seuls.", knowSnack:"Merci de laisser des en-cas simples déjà prêts au cas où ils auraient faim. Ghali ne cuisine pas et ne réchauffe rien : vous pourrez leur donner leur repas à votre retour.",
     notice:"Aucune réservation possible avant jeudi, de 12h à 17h",
     notOpen:"Les réservations ne sont pas encore ouvertes. Seul l'e-mail de test peut réserver pour le moment.",
-    full:"Complet", gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre ce jour-là.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
+    gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre aujourd'hui. Les nouvelles heures ouvrent à 0h00.", offToday:"Ghali ne travaille pas aujourd'hui. Les nouvelles heures ouvrent à 0h00 le prochain jour de travail.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
     tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tHouse:"À quoi ressemble la maison", houseHere:"(par exemple sa couleur, l'étage, le nom sur la sonnette)", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
     mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Ajoutez votre adresse et décrivez votre maison, puis envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
     okTitle:"C'est réservé", okText:"Ghali a reçu votre réservation. Une confirmation arrive dans votre boîte e-mail. Répondez-y avec votre adresse et une description de votre maison.",
@@ -264,7 +262,7 @@ const total = () => {const a=priceFor(state.job,state.hours); if(!state.extra) r
 const range = h => `${h}:00–${h+state.hours}:00`;
 
 function isFree(day,h){
-  if(h+state.hours>SETTINGS.closes||hoursBooked(day)+state.hours>SETTINGS.maxPerDay) return false;
+  if(!worksOn(day)||h+state.hours>SETTINGS.closes||hoursBooked(day)+state.hours>SETTINGS.maxPerDay) return false;
   const start=dateOf(day); start.setHours(h,0,0,0);
   if(start<=new Date()) return false;
   for(let i=0;i<state.hours;i++) if((taken[day]||[]).includes(h+i)) return false;
@@ -273,15 +271,10 @@ function isFree(day,h){
 function starts(){
   const a=[]; for(let h=SETTINGS.opens;h+state.hours<=SETTINGS.closes;h++) a.push(h); return a;
 }
-function days(){
-  const out=[], now=new Date(), d=dateOf(SETTINGS.firstDay>iso(now)?SETTINGS.firstDay:iso(now));
-  for(let i=0;i<400&&out.length<SETTINGS.daysShown;i++,d.setDate(d.getDate()+1)){
-    if(!SETTINGS.weekdays.includes(d.getDay())||SETTINGS.closed.includes(iso(d).slice(5))) continue;
-    if(iso(d)===iso(now)&&now.getHours()>=SETTINGS.closes-1) continue;
-    out.push(iso(d));
-  }
-  return out;
-}
+// Only today can be booked (or the first working day, before that day arrives). At 0:00 a new day starts with all its times.
+const bookDay = () => {const today=iso(new Date()); return today<SETTINGS.firstDay?SETTINGS.firstDay:today;};
+const worksOn = day => SETTINGS.weekdays.includes(dateOf(day).getDay())&&!SETTINGS.closed.includes(day.slice(5));
+const freeNow = () => state.day+starts().filter(h=>isFree(state.day,h));
 function choice(box,group,value,html,checked,disabled,cls,onPick){
   const w=document.createElement("div"), i=document.createElement("input"), l=document.createElement("label");
   i.type="radio"; i.name=group; i.className="pick"; i.id=group+"-"+value; i.checked=checked; i.disabled=disabled;
@@ -290,21 +283,19 @@ function choice(box,group,value,html,checked,disabled,cls,onPick){
   w.append(i,l); box.append(w);
 }
 function render(){
-  const list=days();
-  if(!list.includes(state.day)||!starts().some(h=>isFree(state.day,h))) state.day=list.find(d=>starts().some(h=>isFree(d,h)))||list[0];
+  if(state.day!==bookDay()){state.day=bookDay(); state.time=null;}
   if(state.time!==null&&!isFree(state.day,state.time)) state.time=null;
 
-  $("jobs").replaceChildren(); $("lengths").replaceChildren(); $("days").replaceChildren(); $("times").replaceChildren();
+  $("jobs").replaceChildren(); $("lengths").replaceChildren(); $("times").replaceChildren();
   JOBS.forEach(j=>choice($("jobs"),"job",j.id,`<b>${t(j.id)}</b><span>${t(j.info)}</span><em>${chf(j.price[1])}${j.hours.length>1?` ${t("perHour")}`:""}</em>`,j.id===state.job,false,"option",()=>{state.job=j.id;state.extra=false;if(!j.hours.includes(state.hours))state.hours=j.hours[0];}));
   $("lengthBox").hidden=job().hours.length<2;
   job().hours.forEach(h=>choice($("lengths"),"length",h,`<b>${h} ${t(h>1?"hours":"hour")}</b><span>${chf(priceFor(state.job,h))}</span>`,h===state.hours,false,"option",()=>{state.hours=h;}));
-  list.forEach(d=>{const full=!starts().some(h=>isFree(d,h));
-    choice($("days"),"day",d,`<b>${dayName(d)}</b>${full?`<span>${t("full")}</span>`:""}`,d===state.day,full,"option",()=>{state.day=d;state.time=null;});});
   let free=0;
   starts().forEach(h=>{const ok=isFree(state.day,h); free+=ok;
     choice($("times"),"time",h,`<span>${ok?range(h):t("gone")}</span>`,h===state.time,!ok,"tab",()=>{state.time=h;});
     if(!ok) $("time-"+h).setAttribute("aria-label",range(h)+", "+t("gone"));});
-  $("timeHint").textContent=free?`${dayName(state.day,true)}: ${t("left")(free)}`:t("none");
+  $("timeHint").textContent=free?`${dayName(state.day,true)}: ${t("left")(free)}`:t(worksOn(state.day)?"none":"offToday");
+  shownTimes=freeNow();
   $("extraBox").hidden=!PAIR[state.job]||state.time===null; $("extra").checked=state.extra;
   $("extraText").textContent=PAIR[state.job]?`${t("add_"+PAIR[state.job])} (+ ${chf(priceFor(PAIR[state.job],state.hours))})`:"";
   $("gradeBox").hidden=!has("english");
@@ -328,7 +319,7 @@ async function loadTaken(){
   if(!data.taken) throw new Error("bad reply");
   taken=structuredClone(SETTINGS.taken); worked=data.worked||{};
   for(const d in data.taken) taken[d]=[...(taken[d]||[]),...data.taken[d]];
-  render();
+  if(shownTimes!==freeNow()) render();
 }
 $("form").onsubmit=async e=>{
   e.preventDefault(); $("error").textContent="";
@@ -385,7 +376,7 @@ $("tipForm").onsubmit=e=>{
 };
 addEventListener("focus",()=>{if($("tips").open) loadTips();});
 // Shows the notice and pauses booking, then removes it at the right moment, even if the page stays open
-let paused=null;
+let paused=null, shownTimes="";
 const testing=new URLSearchParams(location.search).has("test");
 async function isTester(email){
   const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(email.trim().toLowerCase()));
@@ -393,10 +384,16 @@ async function isTester(email){
 }
 function checkOpening(){
   const now=Date.now()<Date.parse(SETTINGS.bookingOpens);
-  if(now===paused) return;
+  if(now===paused){
+    // Midnight, or a time that just passed or was just booked: redraw
+    if(state.day!==bookDay()||shownTimes!==freeNow()){render(); if(!paused&&state.time===null) $("error").textContent="";}
+    return;
+  }
   paused=now; $("notice").hidden=!paused; $("timesBox").hidden=$("slip").hidden=paused&&!testing; render();
 }
 setInterval(checkOpening,1000);
+// Look for new bookings by other people
+setInterval(()=>{if(!document.hidden&&!$("form").hidden) loadTaken().catch(()=>{});},20000);
 document.addEventListener("visibilitychange",checkOpening);
 function setLang(l){
   lang=l; document.documentElement.lang=l; $("error").textContent="";
