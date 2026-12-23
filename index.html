@@ -156,7 +156,7 @@ dialog h2{font-size:clamp(2rem,8vw,2.9rem);font-weight:900;line-height:1.05;lett
   <p class="sum" id="tipsTotal"></p>
   <p id="tipsCount"></p>
   <p data-t="tipsHow"></p>
-  <details id="owner"><summary data-t="owner"></summary>
+  <details id="owner" hidden><summary data-t="owner"></summary>
     <form id="tipForm">
       <div class="field"><label for="tipAmount" data-t="tipAmount"></label><small data-t="tipHelp"></small><input id="tipAmount" type="number" inputmode="decimal" min="0.05" max="1000" step="0.05" required></div>
       <button data-t="tipAdd"></button>
@@ -369,12 +369,17 @@ async function loadTips(){
   }catch(e){}
   showTips();
 }
-$("jar").onclick=()=>{try{$("owner").open=localStorage.getItem("owner")==="1";}catch(e){} $("tips").showModal(); loadTips();};
+// Opening the page with ?tip at the end shows the "add a tip" part, and this browser remembers it.
+// Hiding it only keeps the page tidy: GitHub is what stops anyone else from saving a tip.
+const tipLink=new URLSearchParams(location.search).has("tip");
+let owner=tipLink;
+try{if(tipLink) localStorage.setItem("owner","1"); else owner=localStorage.getItem("owner")==="1";}catch(e){}
+function openJar(){$("owner").hidden=!owner; $("owner").open=owner; $("tips").showModal(); if(owner) $("tipAmount").focus(); loadTips();}
+$("jar").onclick=openJar;
 $("tipsClose").onclick=()=>$("tips").close();
 $("tipForm").onsubmit=e=>{
   e.preventDefault();
   const amount=Number($("tipAmount").value).toFixed(2), n=new Date(), name=`tips/${iso(n)}-${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}-${amount}.txt`;
-  try{localStorage.setItem("owner","1");}catch(e){}
   open(`https://github.com/${SETTINGS.repo}/new/main?filename=${encodeURIComponent(name)}&value=${encodeURIComponent("Tip: CHF "+amount)}`,"_blank","noopener");
   $("tipAmount").value="";
 };
@@ -402,8 +407,7 @@ $("switch").onclick=()=>setLang(lang==="en"?"fr":"en");
 document.querySelectorAll("[data-lang]").forEach(b=>{b.onclick=()=>{setLang(b.dataset.lang); $("ask").close(); scrollTo(0,0);};});
 setLang("en");
 checkOpening();
-$("ask").showModal();
-loadTips();
+if(tipLink) openJar(); else {$("ask").showModal(); loadTips();}
 loadTaken().catch(()=>{$("timeHint").textContent=t("noLoad");});
 </script>
 </body>
