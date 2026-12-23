@@ -171,6 +171,8 @@ const SETTINGS = {
   email: "yudeedd14@gmail.com",
   // Until this moment (Swiss time) the site shows "no bookings" and booking is paused. Then it opens by itself.
   bookingOpens: "2026-12-24T12:00:00+01:00",
+  // While booking is paused, the page opened with ?test at the end can still book, but only with this email (stored scrambled)
+  testEmail: "9dbdd8082671010f0980f5891f9d93502b1c93d384e5f7c25de98afb2c616086",
   firstDay: "2026-12-24",   // first day you work
   weekdays: [0,2,3,4,5,6],  // every day except Monday (0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday)
   opens: 12, closes: 17,    // 12:00 to 17:00
@@ -207,6 +209,7 @@ const TEXT = {
     owner:"I'm Ghali: add a tip", tipAmount:"Tip in CHF", tipAdd:"Add to the jar", tipHelp:"GitHub opens with the tip filled in. Press the green Commit changes button to save it. Only Ghali's account can do this.", close:"Close",
     know:"Before you book babysitting", knowWipe:"Children must be able to use the toilet and wipe themselves.", knowSnack:"Please leave simple snacks ready in case they get hungry. Ghali doesn't cook or heat up food, so you can give them their meal when you're back.",
     notice:"No bookings available until Thursday, 12 PM to 5 PM",
+    notOpen:"Booking isn't open yet. Only the test email can book right now.",
     full:"Full", gone:"Gone", left:n=>n>1?n+" times left":"1 time left", none:"No times left on this day.", pick:"Pick a time above to continue.", pickFirst:"Pick a time first.",
     tJob:"Job", tWhen:"When", tName:"Name", tEmail:"Email", tAddress:"Address", tRules:"Babysitting rules", tNotes:"Notes", subject:"Booking",
     mailTitle:"One step left: press send", mailText:"Your email app should open with this booking filled in. Add your address, then send it and Ghali will reply. If nothing opened, copy the text below and email it to ",
@@ -227,6 +230,7 @@ const TEXT = {
     owner:"Je suis Ghali : ajouter un pourboire", tipAmount:"Pourboire en CHF", tipAdd:"Ajouter à la cagnotte", tipHelp:"GitHub s'ouvre avec le pourboire déjà rempli. Appuyez sur le bouton vert Commit changes pour l'enregistrer. Seul le compte de Ghali peut le faire.", close:"Fermer",
     know:"Avant de réserver une garde", knowWipe:"Les enfants doivent savoir aller aux toilettes et s'essuyer seuls.", knowSnack:"Merci de laisser des en-cas simples déjà prêts au cas où ils auraient faim. Ghali ne cuisine pas et ne réchauffe rien : vous pourrez leur donner leur repas à votre retour.",
     notice:"Aucune réservation possible avant jeudi, de 12h à 17h",
+    notOpen:"Les réservations ne sont pas encore ouvertes. Seul l'e-mail de test peut réserver pour le moment.",
     full:"Complet", gone:"Pris", left:n=>n>1?n+" créneaux libres":"1 créneau libre", none:"Plus d'heure libre ce jour-là.", pick:"Choisissez une heure ci-dessus pour continuer.", pickFirst:"Choisissez d'abord une heure.",
     tJob:"Service", tWhen:"Quand", tName:"Nom", tEmail:"E-mail", tAddress:"Adresse", tRules:"Règles pour la garde", tNotes:"Remarques", subject:"Réservation",
     mailTitle:"Dernière étape : appuyez sur envoyer", mailText:"Votre application e-mail devrait s'ouvrir avec cette réservation déjà remplie. Ajoutez votre adresse, puis envoyez-la et Ghali vous répondra. Si rien ne s'est ouvert, copiez le texte ci-dessous et envoyez-le à ",
@@ -328,11 +332,11 @@ async function loadTaken(){
 }
 $("form").onsubmit=async e=>{
   e.preventDefault(); $("error").textContent="";
-  if(paused) return;
+  if(paused&&!(testing&&await isTester($("email").value))){$("error").textContent=t("notOpen"); return;}
   if(state.time===null){$("error").textContent=t("pickFirst"); $("times").scrollIntoView({block:"center"}); return;}
   const b=booking(), text=asText(b);
   if(!SETTINGS.backend){
-    location.href=`mailto:${SETTINGS.email}?subject=${encodeURIComponent(`${t("subject")}: ${jobName()}, ${dayName(b.day)}, ${range(b.time)}`)}&body=${encodeURIComponent(text)}`;
+    location.href=`mailto:${SETTINGS.email}?subject=${encodeURIComponent(`${paused?"TEST ":""}${t("subject")}: ${jobName()}, ${dayName(b.day)}, ${range(b.time)}`)}&body=${encodeURIComponent(text)}`;
     finish(t("mailTitle"),t("mailText")+SETTINGS.email+".",text);
     return;
   }
@@ -377,10 +381,15 @@ $("tipForm").onsubmit=e=>{
 addEventListener("focus",()=>{if($("tips").open) loadTips();});
 // Shows the notice and pauses booking, then removes it at the right moment, even if the page stays open
 let paused=null;
+const testing=new URLSearchParams(location.search).has("test");
+async function isTester(email){
+  const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(email.trim().toLowerCase()));
+  return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")===SETTINGS.testEmail;
+}
 function checkOpening(){
   const now=Date.now()<Date.parse(SETTINGS.bookingOpens);
   if(now===paused) return;
-  paused=now; $("notice").hidden=!paused; $("timesBox").hidden=$("slip").hidden=paused; render();
+  paused=now; $("notice").hidden=!paused; $("timesBox").hidden=$("slip").hidden=paused&&!testing; render();
 }
 setInterval(checkOpening,1000);
 document.addEventListener("visibilitychange",checkOpening);
